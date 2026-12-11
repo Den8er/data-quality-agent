@@ -12,11 +12,13 @@ function table(rows){
   const columns=Object.keys(rows[0]);
   return '<div class="scroll"><table><tr>'+columns.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+columns.map(c=>'<td>'+(row[c]??'NULL')+'</td>').join('')+'</tr>').join('')+'</table></div>';
 }
-const engine=initSqlJs({locateFile:file=>"vendor/"+file});
+let engine;
 async function render(){
   el("run").disabled=el("case").disabled=true;
   let db;
   try{
+    el("result").textContent=tr("Running SQL checks…","Выполняются SQL-проверки…");
+    if(!engine) engine=initSqlJs({locateFile:file=>"vendor/"+file});
     const SQL=await engine;
     const response=await fetch(el("case").value+".sqlite");
     if(!response.ok)throw Error(response.status);
@@ -31,9 +33,18 @@ async function render(){
       channel:tr("Confirmed decline by channel","Подтверждено снижение по каналу")+" · "+falling?.map(x=>x.channel).join(", "),
       steady:tr("No decline detected","Снижение не обнаружено")
     };
-    el("result").innerHTML='<article><div class="metric">'+rates.map(r=>r.pct+'%').join(' → ')+'</div><h2>'+messages[outcome]+'</h2></article>'+steps.map(({key,rows},i)=>'<details><summary>'+String(i+1).padStart(2,'0')+' / '+checks[key][ru?1:0]+' · SQL</summary><pre>'+checks[key][2]+'</pre>'+table(rows)+'</details>').join('');
+    el("result").innerHTML='<article><div class="metric">'+rates.map(r=>r.pct+'%').join(' → ')+'</div><h2>'+messages[outcome]+'</h2></article>'+steps.map(({key,rows},i)=>(i===steps.length-1?'<details open><summary>':'<details><summary>')+String(i+1).padStart(2,'0')+' / '+checks[key][ru?1:0]+' · SQL</summary><pre>'+checks[key][2]+'</pre>'+table(rows)+'</details>').join('');
+    el("raw").hidden=false;
     el("source").innerHTML=table(query("SELECT a.id,period,channel,decision,r.approved AS reported_approval"+joined+" ORDER BY period,a.id"));
-  }catch(error){el("result").textContent=tr("Could not load dataset","Не удалось загрузить данные")+": "+error.message;el("source").replaceChildren()}
+  }catch(error){engine=null;el("result").textContent=tr("Could not load dataset","Не удалось загрузить данные")+": "+error.message;el("source").replaceChildren()}
   finally{db?.close();el("run").disabled=el("case").disabled=false}
 }
-el("run").onclick=render;el("case").onchange=render;render();
+function ready() {
+  el("result").textContent=tr("Choose a dataset and start the investigation. Open any check to inspect its SQL and results.","Выберите набор и нажмите «Расследовать». Каждый шаг можно раскрыть, чтобы посмотреть SQL и результат.");
+  el("raw").hidden=true;
+  el("raw").open=false;
+  el("source").textContent="";
+}
+el("run").onclick=render;
+el("case").onchange=ready;
+ready();
