@@ -11,7 +11,7 @@ const {investigate}=require('./docs/agent.js');
    return result?result.values.map(row=>Object.fromEntries(result.columns.map((key,i)=>[key,row[i]]))):[];
   });
   assert.equal(report.outcome,outcome);
-  assert.deepEqual(report.steps[0].rows.map(x=>x.pct),[42,28]);
+  assert.deepEqual(report.steps[0].rows.map(x=>x.pct),[42,{lag:28,channel:34,partial:36}[outcome]]);
   assert.equal(report.steps.at(-1).key,outcome==='channel'?'segments':'gaps');
   db.close();
   console.log(outcome,'OK');

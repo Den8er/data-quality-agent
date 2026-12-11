@@ -17,10 +17,12 @@ async function render(){
   el("run").disabled=el("case").disabled=true;
   let db;
   try{
+    el("raw").hidden=true;
+    el("raw").open=false;
     el("result").textContent=tr("Running SQL checks…","Выполняются SQL-проверки…");
     if(!engine) engine=initSqlJs({locateFile:file=>"vendor/"+file});
     const SQL=await engine;
-    const response=await fetch(el("case").value+".sqlite");
+    const response=await fetch(el("case").value+".sqlite?v=2");
     if(!response.ok)throw Error(response.status);
     db=new SQL.Database(new Uint8Array(await response.arrayBuffer()));
     const query=sql=>{const data=db.exec(sql)[0];return data?data.values.map(row=>Object.fromEntries(data.columns.map((c,i)=>[c,row[i]]))):[]};
@@ -46,5 +48,5 @@ function ready() {
   el("source").textContent="";
 }
 el("run").onclick=render;
-el("case").onchange=ready;
+el("case").onchange=render;
 ready();

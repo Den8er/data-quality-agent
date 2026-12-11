@@ -2,9 +2,9 @@
 
 [English demo](https://den8er.github.io/data-quality-agent/?lang=en) · [Демо на русском](https://den8er.github.io/data-quality-agent/?lang=ru)
 
-Why did reported approval fall from 42% to 28%? Three synthetic snapshots have the same headline and different evidence. Inspect the executed SQL, query results and underlying records. The browser agent uses an explicit decision policy and runs real SQLite queries locally via sql.js. Its branching logic receives query results only.
+Why did reported approval fall? Three synthetic datasets show different drops and different evidence. Inspect the executed SQL, query results and underlying records. The browser agent uses an explicit decision policy and runs real SQLite queries locally via sql.js. Its branching logic receives query results only.
 
-Почему доля одобрений упала с 42% до 28%? Три набора данных дают одинаковую метрику. Агент сверяет отчёт с источником и выбирает следующую проверку по результату. Можно открыть SQL, результат запроса и все исходные строки. Сценарии охватывают пропуски в отчёте, снижение по каналу и недостаток данных.
+Почему снизилась доля одобрений? В каждом наборе своя величина снижения и свои причины. Агент сверяет отчёт с источником и выбирает следующую проверку по результату. Можно открыть SQL, результат запроса и все исходные строки. Сценарии охватывают пропуски в отчёте, снижение по каналу и недостаток данных.
 
 ## Run locally / Локальный запуск
 

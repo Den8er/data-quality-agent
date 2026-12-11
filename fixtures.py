@@ -16,9 +16,9 @@ def build(case):
             for i in range(100):
                 key = i + (101 if period == "current" else 1)
                 channel = "web" if i < 50 else "mobile"
-                cutoff = 7 if case == "channel" and period == "current" and channel == "web" else 21
+                cutoff = 13 if case == "channel" and period == "current" and channel == "web" else 21
                 approved = i % 50 < cutoff
-                absent = period == "current" and channel == "web" and 7 <= i < 21
+                absent = period == "current" and channel == "web" and (15 if case == "partial" else 7) <= i < 21
                 decision = "unknown" if case == "partial" and absent else ("approved" if approved else "declined")
                 db.execute("INSERT INTO applications VALUES(?,?,?,?)", (key, period, channel, decision))
                 if not (case in ("lag", "partial") and absent):
